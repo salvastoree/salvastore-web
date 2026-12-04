@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pedido · SALVASTORE</title>
+<meta property="og:title" content="Pedido SALVASTORE · Ver con fotos">
+<meta property="og:description" content="Tocá para ver cada prenda del pedido con su foto.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--paper:#f3f4f2;--card:#fff;--ink:#14181f;--muted:#5a6068;--line:#d9dcd6;--sage:#b9d0a3;--sage-ink:#2f4a1f;--photo:#bcbbb7;--wa:#25d366;
+--f-display:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--f-body:'Barlow',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.45 var(--f-body)}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.logo{font:700 30px/1 var(--f-display);letter-spacing:.02em}.logo span{font-weight:300}
+.tag{display:inline-block;margin-top:10px;background:var(--ink);color:var(--sage);font:700 15px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:5px 14px}
+.tag.may{background:var(--sage);color:var(--sage-ink)}
+h1{font:700 30px/1.05 var(--f-display);text-transform:uppercase;letter-spacing:.03em;margin:16px 0 4px}
+.sum{color:var(--muted);margin:0 0 16px}
+.ln{display:grid;grid-template-columns:110px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.ln img{width:110px;height:130px;object-fit:cover;background:var(--photo);display:block}
+.ln .tx{padding:10px 12px 10px 0;display:flex;flex-direction:column;gap:3px}
+.ln .n{font:700 21px/1.1 var(--f-display);letter-spacing:.02em}
+.ln .d{color:var(--muted)}
+.ln .q{display:inline-block;background:var(--ink);color:var(--paper);border-radius:6px;padding:1px 9px;font-weight:600;margin-right:6px}
+.ln .p{font:700 20px var(--f-display);margin-top:auto}
+.ln a{color:var(--muted);font-size:13px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:6px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0}
+.tot .big{font:700 26px var(--f-display);border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.err{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">SALVA<span>STORE.</span></div>
+  <div id="out"></div>
+</div>
+<script>
+const money=n=>"$ "+Math.round(n).toLocaleString("es-AR");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function decode(h){
+  const b=h.replace(/-/g,"+").replace(/_/g,"/");
+  const bin=atob(b+"===".slice((b.length+3)%4));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))));
+}
+function show(){
+  const out=document.getElementById("out");
+  let o;
+  try{o=decode(location.hash.replace(/^#/,""))}catch(e){o=null}
+  if(!o||!Array.isArray(o.l)||!o.l.length){out.innerHTML='<div class="err">No se pudo abrir este pedido. Pedile al cliente que lo mande de nuevo desde la página.</div>';return}
+  const may=o.t==="may";
+  const n=o.l.reduce((a,l)=>a+(+l[1]||0),0);
+  const sub=o.l.reduce((a,l)=>a+(+l[1]||0)*(+l[5]||0),0), d=+o.d||0;
+  document.title=(may?"Pedido mayorista":"Pedido")+" · SALVASTORE";
+  out.innerHTML=`<span class="tag${may?" may":""}">${may?"Pedido mayorista":"Pedido minorista"}</span>
+  <h1>Pedido de ${n} ${n===1?"prenda":"prendas"}</h1>
+  <p class="sum">${o.l.length} ${o.l.length===1?"artículo":"artículos"} · Total ${money(sub-d)}</p>
+  ${o.l.map(([k,q,talle,color,nm,p])=>`<div class="ln">
+    <img src="../img/${encodeURIComponent(k)}.webp" alt="${esc(nm)}" onerror="this.style.visibility='hidden'">
+    <div class="tx">
+      <div class="n">${esc(nm)}</div>
+      <div class="d"><span class="q">${esc(q)} u.</span>${[talle&&"Talle "+esc(talle),esc(color)].filter(Boolean).join(" · ")}</div>
+      <a href="../${may?"mayorista/":""}#p-${encodeURIComponent(k)}">Ver en el catálogo ›</a>
+      <div class="p">${money((+q||0)*(+p||0))}</div>
+    </div></div>`).join("")}
+  <div class="tot"><div><span>Subtotal</span><span>${money(sub)}</span></div>${d?`<div><span>Descuento 15%</span><span>-${money(d)}</span></div>`:""}<div class="big"><span>Total</span><span>${money(sub-d)}</span></div></div>`;
+}
+show();window.addEventListener("hashchange",show);
+</script>
+</body>
+</html>

@@ -166,8 +166,8 @@ const WA="5491140794797", WA_MAY="5491140794797", LIMIT=200000, OFF=0, MIN=25000
 const $=s=>document.querySelector(s), money=n=>"$ "+Math.round(n).toLocaleString("es-AR");
 const TOPS=["S","M","L","XL","XXL"], BOTT=["38","40","42","44","46","48"];
 const sizesFor=(sec,it)=>it.tl?it.tl:sec.startsWith("PANT")||sec==="JEANS"||sec==="BERMUDAS"?BOTT:(sec==="ACCESORIOS"&&it.n!=="Boxer")?[]:TOPS;
-let cart=[]; try{cart=JSON.parse(localStorage.getItem("salva-cart")||"[]")}catch(e){}
-const save=()=>{try{localStorage.setItem("salva-cart",JSON.stringify(cart))}catch(e){}};
+let cart=[]; try{cart=JSON.parse(localStorage.getItem("salva-cart-may")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("salva-cart-may",JSON.stringify(cart))}catch(e){}};
 const lbl=(it,i)=>"Color "+(it.no?it.no[i]:i+1)+(it.c[i][0]?" · "+it.c[i][0]:"");
 const title=t=>t.charAt(0)+t.slice(1).toLowerCase();
 const id=(t)=>"s-"+t.toLowerCase().replace(/[^a-z]+/g,"-");
@@ -215,9 +215,10 @@ $("#det").addEventListener("click",e=>{
 const fromHash=()=>{const m=location.hash.match(/^#p-(.+)$/);if(m&&find(m[1]))openDetail(m[1],false);else closeDetail(false)};
 window.addEventListener("hashchange",fromHash);window.addEventListener("popstate",fromHash);
 function totals(){const sub=cart.reduce((a,l)=>a+l.p*l.q,0),d=0;return{sub,d,tot:sub-d}}
-function msg(){const t=totals();let m="Hola SALVASTORE! Quiero hacer este pedido mayorista:\n\n";
-  cart.forEach(l=>{m+=`• ${l.q} x ${l.n}${l.talle?" · Talle "+l.talle:""}${l.color?" · "+l.color:""} — ${money(l.p*l.q)}\n`});
-  m+=`\nSubtotal: ${money(t.sub)}\n`;if(t.d)m+=`Descuento 15%: -${money(t.d)}\n`;m+=`TOTAL: ${money(t.tot)}\n\n¿Tienen disponible? Forma de pago: efectivo o transferencia.`;return m}
+function pedidoLink(){const t=totals();const o={t:"may",d:t.d,l:cart.map(l=>[l.k,l.q,l.talle||"",l.color||"",l.n,l.p])};const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach(c=>s+=String.fromCharCode(c));return "https://salvastore.com.ar/pedido/#"+btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function msg(){const t=totals(),n=cart.reduce((a,l)=>a+l.q,0);let m="🛍️ *NUEVO PEDIDO MAYORISTA · SALVASTORE*\n\n📸 *Ver el pedido con fotos:*\n"+pedidoLink()+"\n\n";
+  cart.forEach((l,i)=>{m+=`*${i+1}. ${l.n}*\n`;const d=[l.talle&&"Talle "+l.talle,l.color].filter(Boolean).join(" · ");if(d)m+=`     ${d}\n`;m+=`     ${l.q} u. × ${money(l.p)} = *${money(l.p*l.q)}*\n\n`});
+  m+=`━━━━━━━━━━━━\n🧾 ${n} ${n===1?"prenda":"prendas"}\nSubtotal: ${money(t.sub)}\n`;if(t.d)m+=`Descuento 15%: -${money(t.d)}\n`;m+=`💰 *TOTAL: ${money(t.tot)}*\n\n¿Tienen disponible? Pago: efectivo o transferencia.`;return m}
 function render(){
   const n=cart.reduce((a,l)=>a+l.q,0),t=totals();$("#cnt").textContent=n;
   $("#lines").innerHTML=cart.length?cart.map((l,i)=>`<div class="ln"><img src="../img/${l.k}.webp" alt=""><div><div class="t">${l.n}</div><div class="s">${[l.talle&&"Talle "+l.talle,l.color].filter(Boolean).join(" · ")||"&nbsp;"}</div><div class="qty"><button data-d="-1" data-i="${i}" aria-label="Menos">−</button><span>${l.q}</span><button data-d="1" data-i="${i}" aria-label="Más">+</button></div><button class="rm" data-r="${i}">Quitar</button></div><div class="p">${money(l.p*l.q)}</div></div>`).join(""):`<div class="empty">Todavía no agregaste nada.<br>Elegí talle y tocá «Agregar al pedido».</div>`;
