@@ -283,4 +283,15 @@ $("#share").onclick=async()=>{const url=location.href.split("#")[0],text="Catál
   window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener")};
 </script>
 
+<script>
+/* Fondo parejo: pinta el recuadro de cada foto con el color del borde de la propia foto */
+(function(){const cv=document.createElement("canvas");cv.width=cv.height=8;const cx=cv.getContext("2d",{willReadFrequently:true});const memo={};
+function tint(img){if(!img.classList.contains("a")||!img.naturalWidth)return;const box=img.parentElement;if(!box)return;
+  const src=img.currentSrc||img.src;if(memo[src]){box.style.background=memo[src];img.style.background=memo[src];return}
+  try{const w=img.naturalWidth,h=img.naturalHeight,s=Math.max(4,Math.round(Math.min(w,h)*.02));let r=0,g=0,b=0,n=0;
+    [[0,0],[w-s,0],[0,h-s],[w-s,h-s],[(w-s)/2,0],[(w-s)/2,h-s]].forEach(([x,y])=>{cx.clearRect(0,0,8,8);cx.drawImage(img,x,y,s,s,0,0,8,8);const d=cx.getImageData(0,0,8,8).data;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];n++}});
+    const c=`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`;memo[src]=c;box.style.background=c;img.style.background=c}catch(e){}}
+document.addEventListener("load",e=>{if(e.target.tagName==="IMG")tint(e.target)},true);
+document.querySelectorAll("img.a").forEach(i=>{if(i.complete)tint(i)});})();
+</script>
 </body></html>
