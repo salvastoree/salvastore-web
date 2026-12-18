@@ -57,6 +57,7 @@ function show(){
   document.title=(may?"Pedido mayorista":"Pedido")+" · SALVASTORE";
   out.innerHTML=`<span class="tag${may?" may":""}">${may?"Pedido mayorista":"Pedido minorista"}</span>
   <h1>Pedido de ${n} ${n===1?"prenda":"prendas"}</h1>
+  ${o.c?`<p class="sum">👤 <b>${esc(o.c)}</b>${o.u?` · 📍 ${esc(o.u)}`:""}</p>`:""}
   <p class="sum">${o.l.length} ${o.l.length===1?"artículo":"artículos"} · Total ${money(sub-d)}</p>
   ${o.l.map(([k,q,talle,color,nm,p])=>`<div class="ln">
     <img src="../img/${encodeURIComponent(k)}.webp?v=20261217a" alt="${esc(nm)}" onerror="this.style.visibility='hidden'">
