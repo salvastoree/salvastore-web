@@ -60,7 +60,7 @@ function show(){
   ${o.c?`<p class="sum">👤 <b>${esc(o.c)}</b>${o.u?` · 📍 ${esc(o.u)}`:""}</p>`:""}
   <p class="sum">${o.l.length} ${o.l.length===1?"artículo":"artículos"} · Total ${money(sub-d)}</p>
   ${o.l.map(([k,q,talle,color,nm,p])=>`<div class="ln">
-    <img src="../img/${encodeURIComponent(k)}.webp?v=20261224b" alt="${esc(nm)}" onerror="this.style.visibility='hidden'">
+    <img src="../img/${encodeURIComponent(k)}.webp?v=20261224c" alt="${esc(nm)}" onerror="this.style.visibility='hidden'">
     <div class="tx">
       <div class="n">${esc(nm)}</div>
       <div class="d"><span class="q">${esc(q)} u.</span>${[talle&&"Talle "+esc(talle),esc(color)].filter(Boolean).join(" · ")}</div>
