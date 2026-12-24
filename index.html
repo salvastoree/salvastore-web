@@ -156,7 +156,7 @@ input[type=search],input[type=number]{font:500 14px var(--f-body);color:var(--in
       <div class="cli"><div class="lab">Tus datos</div><input type="text" id="cnom" placeholder="Tu nombre" autocomplete="name" maxlength="60" aria-label="Tu nombre"><input type="text" id="cloc" placeholder="¿De dónde sos? (ciudad o localidad)" maxlength="60" aria-label="De dónde sos"><div class="hint" id="clih">Poné tu nombre y de dónde sos para poder enviar el pedido.</div></div>
       <a class="send" id="send" href="#" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
       <button class="sec" id="copy">Copiar pedido</button>
-      <div class="note">Se abre WhatsApp con tu pedido escrito para el 11 7813-2005. Si no se abre, tocá «Copiar pedido» y pegalo en el chat. El pedido se confirma por WhatsApp; los envíos se cotizan aparte.</div>
+      <div class="note">Se abre WhatsApp con tu pedido escrito para el 11 7813-2005. Si no se abre, tocá «Copiar pedido» y pegalo en el chat. El pedido se confirma por WhatsApp; los envíos se cotizan aparte. SALVASTORE guarda tu nombre, tu localidad y tu pedido para prepararlo.</div>
     </div>
   </aside>
 </div>
@@ -233,12 +233,15 @@ function render(){
 }
 $("#lines").addEventListener("click",e=>{const d=e.target.closest("[data-d]"),r=e.target.closest("[data-r]");
   if(d){const l=cart[+d.dataset.i];l.q+=+d.dataset.d;if(l.q<1)cart.splice(+d.dataset.i,1)}else if(r)cart.splice(+r.dataset.r,1);else return;save();render()});
+/* guarda una copia del pedido para la pagina privada; si falla, WhatsApp se abre igual */
+function avisar(){try{const t=totals(),b=JSON.stringify({t:"min",d:t.d,c:cli().n,u:cli().l,l:cart.map(l=>[l.k,l.q,l.talle||"",l.color||"",l.n,l.p])});fetch("/pedidos/guardar.php",{method:"POST",body:b,keepalive:true}).catch(()=>{})}catch(e){}}
+$("#send").addEventListener("click",()=>{if($("#send").getAttribute("aria-disabled")!=="true")avisar()});
 const show=v=>{$("#layer").hidden=!v};
 $("#open").onclick=()=>show(true);$("#close").onclick=$("#scrim").onclick=()=>show(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#layer").hidden)show(false);else closeDetail(true)}});
 $("#cnom").value=CLI.n;$("#cloc").value=CLI.l;
 $("#cnom").oninput=$("#cloc").oninput=()=>{CLI.n=$("#cnom").value;CLI.l=$("#cloc").value;try{localStorage.setItem("salva-cli",JSON.stringify(CLI))}catch(e){}render()};
-$("#copy").onclick=async()=>{if(!okCli()){(cli().n.length<2?$("#cnom"):$("#cloc")).focus();return}if(!cart.length)return;const b=$("#copy");try{await navigator.clipboard.writeText(msg());b.textContent="Copiado ✓"}catch(e){b.textContent="Seleccioná y copiá desde WhatsApp";}setTimeout(()=>b.textContent="Copiar pedido",1500)};
+$("#copy").onclick=async()=>{if(!okCli()){(cli().n.length<2?$("#cnom"):$("#cloc")).focus();return}if(!cart.length)return;const b=$("#copy");try{await navigator.clipboard.writeText(msg());avisar();b.textContent="Copiado ✓"}catch(e){b.textContent="Seleccioná y copiá desde WhatsApp";}setTimeout(()=>b.textContent="Copiar pedido",1500)};
 
 /* buscador, filtros y orden */
 const FAMS={"Negro":/negro/,"Blanco":/blanco/,"Gris":/gris|nevado|plomo/,"Crudo y beige":/crudo|crema|beige|arena|nude|hueso|topo|durazno/,"Camel y marrón":/camel|marrón|bisón|terracota|ladrillo|naranja|mostaza|salm/,"Azul":/azul|celeste|marino/,"Verde":/verde|oliva|salvia|militar|lima|pistacho|agua|petróleo/,"Rosa y bordó":/rosa|bordó|ciruela|lila/};
